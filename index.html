@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рождественская викторина</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d3b2c;--bg2:#0a2e22;--ink:#fdf8ee;--mut:#cfe3d6;--red:#e2353b;--gold:#ffc94a;--ok:#2fbf71;--bad:#e2353b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#145a42 0%,var(--bg) 45%,var(--bg2) 100%);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Rubik,system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+main{position:relative;z-index:2;min-height:100%;display:grid;place-items:center;padding:24px 18px 40px}
+.slide{width:100%;max-width:560px;display:none;flex-direction:column;gap:18px;animation:in .45s ease both}
+.slide.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.big{background:var(--gold);color:#3a2300;border:0;border-radius:999px;padding:14px 30px;font-weight:800;font-family:Rubik,sans-serif;font-size:21px;min-height:52px;box-shadow:0 6px 0 #c9921a;align-self:center}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 #c9921a}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main>
+
+<style>
+#intro{text-align:center;align-items:center}
+#intro svg{width:min(70vw,260px);height:auto}
+#intro h1{font-size:clamp(38px,10vw,54px)}
+#intro p{margin:0;color:var(--mut);font-size:19px;max-width:26em}
+</style>
+<section class="slide on" id="intro">
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="104" r="86" fill="#145a42"/>
+    <polygon points="100,26 58,96 76,96 44,140 74,140 36,184 164,184 126,140 156,140 124,96 142,96" fill="#1f8a5b"/>
+    <rect x="90" y="184" width="20" height="12" rx="2" fill="#7a4a24"/>
+    <polygon points="100,12 106,26 121,27 109,36 113,51 100,42 87,51 91,36 79,27 94,26" fill="#ffc94a"/>
+    <circle cx="82" cy="78" r="6" fill="#e2353b"/><circle cx="118" cy="110" r="6" fill="#ffc94a"/>
+    <circle cx="74" cy="128" r="6" fill="#fdf8ee"/><circle cx="128" cy="160" r="7" fill="#e2353b"/>
+    <circle cx="88" cy="166" r="6" fill="#ffc94a"/><circle cx="108" cy="82" r="5" fill="#fdf8ee"/>
+    <path d="M70 100 Q100 114 132 98 M56 146 Q100 160 146 144" stroke="#ffc94a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>
+  <h1>Небольшая рождественская викторина</h1>
+  <p>Ответь на 5 вопросов, чтобы добраться до приза.</p>
+  <button class="big" id="start">Начать</button>
+</section>
+
+<style>
+#quiz .top{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-weight:700}
+.dots{display:flex;gap:7px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#ffffff33}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.cur{background:var(--gold)}
+#q{font-size:clamp(27px,7vw,38px)}
+#opts{display:grid;gap:11px}
+.opt{text-align:left;background:#ffffff14;color:var(--ink);border:2px solid #ffffff30;border-radius:16px;padding:14px 16px;min-height:56px;font-size:18px;font-weight:700;transition:transform .15s,background .2s,border-color .2s}
+.opt:hover:not(:disabled){background:#ffffff24;transform:translateY(-1px)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+.opt.bad{background:var(--bad);border-color:var(--bad);animation:shake .4s}
+.opt.dim{opacity:.45}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+#fb{min-height:3.2em;margin:0;font-size:18px}
+#fb b{font-family:Rubik,sans-serif;font-size:24px;display:block;line-height:1.1}
+#next{visibility:hidden}
+</style>
+<section class="slide" id="quiz">
+  <div class="top"><span id="cnt"></span><div class="dots" id="dots"></div></div>
+  <h2 id="q"></h2>
+  <div id="opts"></div>
+  <p id="fb" aria-live="polite"></p>
+  <button class="big" id="next">Следующий вопрос</button>
+</section>
+
+<style>
+#end{text-align:center;align-items:center}
+#end h2{font-size:clamp(32px,8vw,46px)}
+#end .sub{margin:0;color:var(--mut)}
+.card{position:relative;width:min(100%,360px);aspect-ratio:3/4;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px #0007;background:#fdf8ee}
+.prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;color:#13392b;text-align:center}
+.prize img{max-width:100%;max-height:72%;object-fit:contain;border-radius:8px}
+.prize svg{width:72%;height:auto}
+.prize .t{font-family:Rubik,sans-serif;font-weight:800;font-size:28px;line-height:1}
+.prize .s{font-size:14px;color:#3d5a4d;max-width:18em}
+#scratch{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .8s}
+#scratch.gone{opacity:0;pointer-events:none}
+#note{max-width:26em;margin:4px 0 0;font-size:18px;opacity:0;transition:opacity 1s}
+#note.on{opacity:1}
+#again{background:none;border:0;color:var(--mut);text-decoration:underline;padding:10px}
+</style>
+<section class="slide" id="end">
+  <h2 id="endT">Готово</h2>
+  <p class="sub" id="endS">Твой приз спрятан под защитным слоем. Сотри его пальцем.</p>
+  <div class="card">
+    <div class="prize" id="prize">
+      <svg viewBox="0 0 220 170" aria-hidden="true" id="prizeArt">
+        <rect x="30" y="20" width="160" height="134" rx="8" fill="#1a4f3c"/>
+        <rect x="38" y="20" width="152" height="134" rx="6" fill="#23664d"/>
+        <rect x="30" y="20" width="14" height="134" rx="4" fill="#123b2d"/>
+        <circle cx="117" cy="80" r="40" fill="#2f86b8"/>
+        <path d="M95 60c10-6 22-2 24 6s-8 10-6 18 12 6 10 14-14 10-22 4-14-14-12-24 0-12 6-18zM128 50c8 2 16 10 16 18s-8 6-12 2-10-16-4-20z" fill="#7cc26b"/>
+        <ellipse cx="117" cy="80" rx="40" ry="14" fill="none" stroke="#fdf8ee" stroke-opacity=".5" stroke-width="1.5"/>
+        <path d="M117 40v80" stroke="#fdf8ee" stroke-opacity=".5" stroke-width="1.5"/>
+        <path d="M117 20v134" stroke="#e2353b" stroke-width="10"/>
+        <path d="M117 26c-20-22-44-14-34 2 6 9 24 4 34-2zm0 0c20-22 44-14 34 2-6 9-24 4-34-2z" fill="#e2353b"/>
+        <circle cx="117" cy="27" r="7" fill="#b8222a"/>
+      </svg>
+      <div class="t">Atlas Obscura</div>
+      <div class="s">Fascinující průvodce kuriózními místy světa</div>
+    </div>
+    <canvas id="scratch" aria-label="Защитный слой, сотри его пальцем"></canvas>
+  </div>
+  <p id="note">Санта заказал твою посылку сразу в трёх местах, но ни одну пока не доставили. Видимо, курьеры дерутся за право привезти её первыми. С Рождеством.</p>
+  <button id="again">Сыграть ещё раз</button>
+</section>
+
+</main>
+
+<script>
+{
+const PRIZE_IMG = ''; // фото книги (data: URI)
+const Q=[
+ {q:'Где многие чехи держат карпа перед Рождеством?',a:['В холодильнике','В ванне','На балконе','У соседей, чтобы не привязываться'],c:1,
+  y:'Карп плещется в ванне, а семья до Рождества моется у соседей.',n:['В холодильнике карп бы не поместился, да и молоко было бы против. Карп плещется в ванне.',0,'На балконе карп превратится в эскимо. Чехи держат его в ванне.','Идея разумная, но карп живёт в ванне. А привязываются к нему всё равно.']},
+ {q:'Кто приносит подарки чешским детям?',a:['Дед Мороз','Санта Клаус','Ježíšek','Курьер Zásilkovny (если повезёт)'],c:2,
+  y:'Ježíšek. Санта в Чехии подрабатывает только в рекламе.',n:['Дед Мороз в Чехии не работает, у него другой регион доставки. Подарки носит Ježíšek.','Санта в Чехии появляется только в рекламе. Подарки носит Ježíšek.',0,'Подарки носит Ježíšek. Но Санта иногда пользуется услугами Zásilkovny.']},
+ {q:'Как дети узнают, что Ježíšek уже был?',a:['Приходит SMS','Звенит колокольчик','Лает собака','Папа подозрительно долго был в гостиной'],c:1,
+  y:'Колокольчик. Подозрительный папа в гостиной идёт бонусом.',n:'Звенит колокольчик. Хотя папа в гостиной тоже неплохая улика.'},
+ {q:'Что надо увидеть в яблоке, разрезанном поперёк, чтобы год прошёл хорошо?',a:['Червяка','Звёздочку','Лицо Санты','Курс кроны к евро'],c:1,
+  y:'Звёздочка обещает здоровье и удачу на весь год.',n:['Червяк в яблоке значит только, что яблоко было вкусное. Нужна звёздочка.',0,'Если в яблоке видно лицо Санты, пора спать. Нужна звёздочка.','Правильно звёздочка. А курс кроны к евро лучше смотреть в банке, а не в яблоке.']},
+ {q:'Что чехи кладут в кошелёк, чтобы весь год водились деньги?',a:['Монетку со стола в сочельник','Лавровый лист','Чешую карпа','Целого карпа, для надёжности'],c:2,
+  y:'Чешуя карпа. Целый карп в кошелёк не влезает, мы проверяли.',n:['Монетка в кошельке так и останется одна. Кладут чешую карпа.','Лавровый лист пригодится для супа. В кошелёк кладут чешую карпа.',0,'Целый карп в кошелёк не влезает, мы проверяли. Хватит чешуи.']}
+];
+const $=id=>document.getElementById(id);
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let st={s:'intro',i:0,res:[]};
+
+if(PRIZE_IMG){$('prizeArt').outerHTML='<img alt="Atlas Obscura" src="'+PRIZE_IMG+'">';}
+
+/* ---------- efekty ---------- */
+const cv=$('fx'),cx=cv.getContext('2d');let W=0,H=0,P=[];
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+size();addEventListener('resize',size);
+const R=(a,b)=>a+Math.random()*(b-a);
+const CONF=['#e2353b','#ffc94a','#2fbf71','#5fb8ff','#fdf8ee','#ff7ac8'];
+function flake(top,amb){P.push({k:'snow',x:R(0,W),y:top?R(-H*.3,-5):R(0,H),r:R(1.5,amb?3:4.5),vy:R(.4,amb?1:1.8),ph:R(0,6),amb})}
+for(let i=0;i<(rm?0:35);i++)flake(false,true);
+function snow(n){for(let i=0;i<n;i++)flake(true,false)}
+function confetti(n){for(let i=0;i<n;i++)P.push({k:'conf',x:R(0,W),y:R(-H*.4,-10),w:R(6,11),h:R(3,6),vx:R(-1,1),vy:R(2,4.5),a:R(0,6),va:R(-.2,.2),c:CONF[i%CONF.length]})}
+function boom(x,y){const c=CONF[Math.floor(R(0,CONF.length))];for(let i=0;i<46;i++){const a=i/46*Math.PI*2,s=R(2,5.5);P.push({k:'spark',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c})}}
+function fireworks(n){for(let i=0;i<n;i++)setTimeout(()=>boom(R(W*.15,W*.85),R(H*.12,H*.45)),i*330)}
+function badRain(n){for(let i=0;i<n;i++){const pot=i%2==0;P.push({k:pot?'pot':'coal',x:R(0,W),y:R(-H*.5,-20),s:R(14,24),vy:R(3,6),vx:R(-.6,.6),a:R(0,6),va:R(-.08,.08),pts:Array.from({length:7},()=>R(.7,1.1))})}}
+function party(){if(rm)return;snow(90);confetti(120);fireworks(4)}
+function drawPot(p){cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle='#b9824a';cx.beginPath();cx.ellipse(0,0,p.s,p.s*.68,0,0,7);cx.fill();cx.fillStyle='#8a5a2c';for(const[dx,dy]of[[-.4,-.2],[.3,.15],[.05,-.35],[-.1,.3]]){cx.beginPath();cx.arc(dx*p.s,dy*p.s,p.s*.08,0,7);cx.fill()}cx.restore()}
+function drawCoal(p){cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle='#1b1b1f';cx.beginPath();p.pts.forEach((m,i)=>{const a=i/7*Math.PI*2;cx[i?'lineTo':'moveTo'](Math.cos(a)*p.s*m*.8,Math.sin(a)*p.s*m*.8)});cx.closePath();cx.fill();cx.fillStyle='#ffffff30';cx.beginPath();cx.arc(-p.s*.2,-p.s*.25,p.s*.15,0,7);cx.fill();cx.restore()}
+function tick(){cx.clearRect(0,0,W,H);P=P.filter(p=>{
+ if(p.k=='snow'){p.ph+=.02;p.y+=p.vy;p.x+=Math.sin(p.ph)*.5;if(p.y>H+6){if(p.amb){p.y=-6;p.x=R(0,W)}else return false}
+  cx.fillStyle=p.amb?'#ffffffaa':'#fff';cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();return true}
+ if(p.k=='conf'){p.x+=p.vx;p.y+=p.vy;p.a+=p.va;if(p.y>H+20)return false;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.a*2)));cx.restore();return true}
+ if(p.k=='spark'){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.985;p.l-=.013;if(p.l<=0)return false;cx.globalAlpha=p.l;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,2.4,0,7);cx.fill();cx.globalAlpha=1;return true}
+ p.x+=p.vx;p.y+=p.vy;p.a+=p.va;if(p.y>H+40)return false;(p.k=='pot'?drawPot:drawCoal)(p);return true});
+ requestAnimationFrame(tick)}
+tick();
+
+/* ---------- викторина ---------- */
+function show(id){document.querySelectorAll('.slide').forEach(s=>s.classList.toggle('on',s.id==id));scrollTo(0,0)}
+function dots(){$('dots').innerHTML=Q.map((_,k)=>'<i class="'+(k<st.res.length?(st.res[k]?'ok':'bad'):k==st.i?'cur':'')+'"></i>').join('')}
+function ask(){const it=Q[st.i];st.s='quiz';show('quiz');$('cnt').textContent='Вопрос '+(st.i+1)+' из '+Q.length;dots();
+ $('q').textContent=it.q;$('fb').innerHTML='';$('next').style.visibility='hidden';
+ $('next').textContent=st.i==Q.length-1?'К призу':'Следующий вопрос';
+ $('opts').innerHTML=it.a.map((t,k)=>'<button class="opt" data-k="'+k+'">'+t+'</button>').join('');save()}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const it=Q[st.i],k=+b.dataset.k,ok=k==it.c;
+ $('opts').querySelectorAll('.opt').forEach((o,j)=>{o.disabled=true;if(j==it.c)o.classList.add('ok');else if(j==k)o.classList.add('bad');else o.classList.add('dim')});
+ st.res.push(ok);dots();
+ $('fb').innerHTML=ok?'<b>Правильно</b>'+it.y:'<b>Мимо</b>'+(Array.isArray(it.n)?it.n[k]:it.n);
+ ok?party():(rm||badRain(46));
+ $('next').style.visibility='visible';$('next').focus({preventScroll:true});save()});
+$('next').addEventListener('click',()=>{st.i++;st.i<Q.length?ask():finish()});
+$('start').addEventListener('click',()=>{st={s:'quiz',i:0,res:[]};ask()});
+$('again').addEventListener('click',()=>{st={s:'intro',i:0,res:[]};show('intro');save()});
+
+/* ---------- stírací los ---------- */
+const sc=$('scratch'),sx=sc.getContext('2d');let done=false,down=false,moves=0;
+function paintCover(){const r=sc.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);sc.width=r.width*d;sc.height=r.height*d;sx.setTransform(d,0,0,d,0,0);
+ const g=sx.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,'#d9dde2');g.addColorStop(.5,'#a9b0b8');g.addColorStop(1,'#e6e9ec');sx.globalCompositeOperation='source-over';sx.fillStyle=g;sx.fillRect(0,0,r.width,r.height);
+ sx.fillStyle='#ffffff55';for(let i=0;i<90;i++){sx.beginPath();sx.arc(R(0,r.width),R(0,r.height),R(1,3),0,7);sx.fill()}
+ sx.fillStyle='#5b636c';sx.textAlign='center';sx.font='800 32px Rubik,sans-serif';sx.fillText('СОТРИ МЕНЯ',r.width/2,r.height/2);
+ sx.font='700 16px Nunito,sans-serif';sx.fillText('здесь спрятан приз',r.width/2,r.height/2+30);sx.globalCompositeOperation='destination-out'}
+function scr(e){if(!down||done)return;const r=sc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;sx.beginPath();sx.arc(x,y,26,0,7);sx.fill();if(++moves%8==0)check()}
+function check(){const d=sx.getImageData(0,0,sc.width,sc.height).data;let c=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]==0)c++}if(c/t>.5)reveal()}
+function reveal(){if(done)return;done=true;sc.classList.add('gone');$('note').classList.add('on');$('endS').textContent='Твой приз';if(!rm){fireworks(6);confetti(160);snow(60)}st.s='won';save()}
+sc.addEventListener('pointerdown',e=>{down=true;sc.setPointerCapture(e.pointerId);scr(e)});
+sc.addEventListener('pointermove',scr);
+sc.addEventListener('pointerup',()=>{down=false;if(!done)check()});
+sc.addEventListener('pointercancel',()=>down=false);
+function finish(){st.s='end';const n=st.res.filter(Boolean).length;show('end');
+ $('endT').textContent=n==Q.length?'Все 5 правильно':'Правильно '+n+' из '+Q.length;
+ $('endS').textContent='Твой приз спрятан под защитным слоем. Сотри его пальцем.';
+ done=false;sc.classList.remove('gone');$('note').classList.remove('on');
+ (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(paintCover));if(n==Q.length)party();save()}
+
+function save(){}
+}
+</script>
+</body>
+</html>
